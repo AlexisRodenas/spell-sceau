@@ -1,0 +1,18 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Test spells
+        run: node tools/test_spells.js
+      - name: Audit of every published spell
+        run: SCEAU_PUBLIC=1 node tools/audit.js

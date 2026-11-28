@@ -1,0 +1,4 @@
+# Local data taken from the books (full spell list, stat blocks): never published
+*.full.js
+__pycache__/
+node_modules/
