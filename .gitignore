@@ -2,3 +2,5 @@
 *.full.js
 __pycache__/
 node_modules/
+# Local sources taken from the books, used by tools/build_data.py: never published
+private/

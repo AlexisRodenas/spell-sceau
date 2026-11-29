@@ -6,12 +6,13 @@ graphique est faite par js/encoder.js, qui accepte exactement le meme format
 pour les sorts personnalises : aucun sort n'a de traitement particulier.
 
 - data/spells.js (publie) : les sorts du SRD 5.1 (texte libre, CC-BY-4.0) et les
-  sorts de test de data/test_spells.json (copie de celle du depot spell-signatures,
-  resynchronisee automatiquement quand ce depot est le dossier parent).
+  sorts de test originaux de data/test_spells.json.
 - data/spells.full.js (jamais publie) : la liste complete tiree de
-  "DnD 5e Spells.csv" + les sorts de test. index.html le charge s'il existe.
+  private/DnD 5e Spells.csv + les sorts de test. index.html le charge s'il existe.
 
-Sans le CSV complet (clone du depot), seuls les sorts de test sont mis a jour.
+Le dossier private/ (non publie) contient le CSV complet et le JSON du SRD 5.1
+(dnd5eapi_spells_2014.json). Sans lui (clone du depot), seuls les sorts de test
+sont mis a jour.
 
 Usage : python tools/build_data.py
 """
@@ -22,12 +23,11 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent            # Star/ ou sceau/
-PROJECT = ROOT.parent         # spell_signature_V4/
-SRC = PROJECT / "DnD 5e Spells.csv"
-SRD_JSON = PROJECT / "external_data" / "dnd5eapi_spells_2014.json"
-SHARED_TEST_JSON = PROJECT / "data" / "test_spells.json"   # source commune (depot spell-signatures)
-TEST_JSON = ROOT / "data" / "test_spells.json"              # copie de ce depot
+ROOT = HERE.parent
+PRIVATE = ROOT / "private"    # sources locales, jamais publiees
+SRC = PRIVATE / "DnD 5e Spells.csv"
+SRD_JSON = PRIVATE / "dnd5eapi_spells_2014.json"
+TEST_JSON = ROOT / "data" / "test_spells.json"
 OUT = ROOT / "data" / "spells.js"
 OUT_FULL = ROOT / "data" / "spells.full.js"
 SRD_SOURCE = "SRD 5.1"
@@ -196,9 +196,6 @@ def srd_spells(full):
 
 def test_spells():
     """Sorts de test originaux (data/test_spells.json), sans les champs propres aux autres outils."""
-    if SHARED_TEST_JSON.exists() and SHARED_TEST_JSON.read_bytes() != (TEST_JSON.read_bytes() if TEST_JSON.exists() else b""):
-        TEST_JSON.write_bytes(SHARED_TEST_JSON.read_bytes())
-        print(f"sorts de test recopies depuis {SHARED_TEST_JSON}")
     spells = json.loads(TEST_JSON.read_text(encoding="utf-8"))
     keep = ("name", "level", "school", "castingTime", "trigger", "range", "area", "duration",
             "concentration", "ritual", "components", "material", "attack", "save", "category",

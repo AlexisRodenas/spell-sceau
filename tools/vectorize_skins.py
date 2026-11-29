@@ -17,7 +17,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-SRC = ROOT.parent / "Skin" / "type"
+SRC = ROOT / "assets" / "skin-type"
 OUT = ROOT / "data" / "skins.js"
 EPS = 1.3  # tolérance de simplification, en pixels
 BOX = 90.0  # taille du glyphe dans la boîte [-50, 50]

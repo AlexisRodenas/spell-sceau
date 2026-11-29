@@ -1,6 +1,8 @@
-# Sceau — a graphic language for spells
+# Sceau
 
 [![Tests](https://github.com/AlexisRodenas/spell-sceau/actions/workflows/tests.yml/badge.svg)](https://github.com/AlexisRodenas/spell-sceau/actions/workflows/tests.yml)
+
+**A graphic language that compiles tabletop RPG spells into readable seals · Un langage graphique qui compile les sorts de JDR en sceaux lisibles**
 
 **[▶ Open the Sceau in your browser / Ouvrir le Sceau dans le navigateur](https://alexisrodenas.github.io/spell-sceau/)**
 
@@ -12,11 +14,13 @@
 
 ## English
 
-Standalone web app, rebuilt from scratch (language, logic and technology). Open **`index.html`** in a browser (double-click): nothing to install. The interface is in French.
+The Sceau ("seal") turns the text of a spell into a figure: a generic encoder reads the rules, compiles them into a program of nested blocks, and a layout engine draws that program as an SVG seal. The seal can then be read back without the original text, and matched against every known spell. Everything runs in the browser, in vanilla JavaScript: open **`index.html`** (double-click), nothing to install. The interface is in French.
 
 - **Left**: the spell list (search, filters by level and school) and "My spells".
-- **Middle**: the figure of the chosen spell, a blank figure, or a figure being edited ("✎ Éditer", or click a part of the figure). A spell that leaves a choice has one figure per choice ("Versions" buttons).
-- **Right**: what the figure says (read from the figure only), identification (which known spells have this figure, or the closest one), and the spell card to compare.
+- **Middle**: the seal of the chosen spell, a blank seal, or a seal being edited ("✎ Éditer", or click a part of the figure). A spell that leaves a choice has one seal per choice ("Versions" buttons).
+- **Right**: what the seal says (read from the figure only), identification (which known spells have this seal, or the closest one), and the spell card to compare.
+
+Custom spells can be pasted as text, edited block by block, saved in the browser and exported or imported as JSON. Seals export as SVG or PNG.
 
 The full reading guide is in the app ("Guide & lexique") and in [LANGAGE.md](LANGAGE.md) (French).
 
@@ -32,38 +36,54 @@ spell program  ◄── built / changed by the block editor (js/editor.js)
       │                    │
       │ js/layout.js        │ js/describe.js
       ▼                    ▼
-  SVG figure            reading in French
+  SVG seal              reading in French
   (js/render.js)        js/match.js → identification
 ```
 
-Custom spells are saved in the browser (localStorage); "Exporter → Tous mes sorts (JSON)" saves or moves them.
+| Path | Role |
+| --- | --- |
+| `js/lexicon.js` | Vocabulary: each concept, its name and its glyph |
+| `js/glyphs.js` | Glyph drawing, Cistercian digits, dice, themes |
+| `js/model.js` | Field vocabulary and the encoder's intermediate model |
+| `js/encoder.js`, `js/versions.js` | Spell text → tree, one version per choice (options, damage types, forms) |
+| `js/program.js` | The program of a spell (blocks), compilation, signature, comparison |
+| `js/layout.js`, `js/render.js` | Program → positions in disjoint disks, automatic scaling → SVG |
+| `js/describe.js`, `js/match.js` | Tree → reading in French; likeness between two seals |
+| `js/entities.js`, `data/statblocks.js` | Summoned creatures: stat block, challenge rating, plane of origin |
+| `js/editor.js`, `js/guide.js`, `js/app.js` | Interface |
+| `tools/` | Data build, audits and tests (Node.js and Python) |
 
 ### Data
 
-`data/spells.js` holds the 316 spells of the **SRD 5.1** (free text, CC-BY-4.0) and **16 original test spells** (`data/test_spells.json`), shared with Star. A local `data/spells.full.js` (never published) replaces it when present.
+`data/spells.js` holds the 316 spells of the **SRD 5.1** and **16 original test spells**, one per mechanic (`data/test_spells.json`). On the author's machine, a fuller list built from the books stays in `private/` and `data/*.full.js`, which are never published; the page loads them when they exist.
 
-### Tools (Node.js and Python, optional)
+### Tools (optional)
 
 ```
-python tools/build_data.py         # rebuild data/spells.js (SRD + test spells), and data/spells.full.js with the CSV
-node tools/test_spells.js [--read] # test spells: understood, no overlap, unique figure, stat block found
-node tools/audit.js [--verbose]    # overlaps, duplicate figures, readability
+python tools/build_data.py         # rebuild data/spells.js (SRD + test spells); with private/, data/spells.full.js too
+python tools/vectorize_skins.py    # assets/skin-type/*.png → data/skins.js
+node tools/test_spells.js [--read] # test spells: understood, no overlap, unique seal, stat block found
+node tools/audit.js [--verbose]    # overlaps, duplicate seals, readability, on every spell
 node tools/peek.js "Fireball"      # print the encoded tree (all versions)
-node tools/sheet.js out.html "Fireball"   # sheet of figures
+node tools/sheet.js out.html "Fireball"   # sheet of seals
 node tools/gallery.js out.html     # sheet of every glyph
 ```
 
-**Status (published data)**: 332 spells, 370 figures, 0 overlap, 0 figure shared by two different spells, 16/16 test spells, 21/21 interaction tests (`tools/selftest.html`).
+`SCEAU_PUBLIC=1` runs the Node tools on the published data only. `tools/selftest.html` drives the app like a user: serve the folder (`python -m http.server`) and open `/tools/selftest.html`.
+
+**Status (published data)**: 332 spells, 370 seals, 0 overlapping glyph (Cistercian and Arabic digits), 0 seal shared by two different spells, 16/16 test spells, 21/21 interaction tests.
 
 ---
 
 ## Français
 
-Application autonome, refaite de zéro (langage, logique et technologie). Ouvrir **`index.html`** dans un navigateur (double-clic) : rien à installer.
+Le Sceau transforme le texte d'un sort en figure : un encodeur générique lit les règles, les compile en un programme de blocs emboîtés, et un moteur de mise en page dessine ce programme en sceau SVG. Le sceau peut ensuite être relu sans le texte d'origine, et comparé à tous les sorts connus. Tout tourne dans le navigateur, en JavaScript natif : ouvrir **`index.html`** (double-clic), rien à installer.
 
 - **Gauche** : la liste des sorts (recherche, filtres par niveau et par école) et « Mes sorts ».
-- **Milieu** : la figure du sort choisi, une figure vierge, ou une figure en cours d'édition (« ✎ Éditer », ou clic sur une partie de la figure). Un sort qui laisse un choix a une figure par choix (boutons « Versions »).
-- **Droite** : ce que dit la figure (lu uniquement à partir de la figure), l'identification (quels sorts connus ont cette figure, ou la figure la plus proche), et la fiche du sort pour comparer.
+- **Milieu** : le sceau du sort choisi, un sceau vierge, ou un sceau en cours d'édition (« ✎ Éditer », ou clic sur une partie de la figure). Un sort qui laisse un choix a un sceau par choix (boutons « Versions »).
+- **Droite** : ce que dit le sceau (lu uniquement à partir de la figure), l'identification (quels sorts connus ont ce sceau, ou le plus proche), et la fiche du sort pour comparer.
+
+Les sorts perso peuvent être collés en texte, modifiés bloc par bloc, enregistrés dans le navigateur, exportés ou importés en JSON. Les sceaux s'exportent en SVG ou PNG.
 
 Le guide de lecture complet est dans l'app (bouton « Guide & lexique ») et dans [LANGAGE.md](LANGAGE.md).
 
@@ -79,56 +99,49 @@ programme du sort  ◄── construit / modifié par l'éditeur de blocs (js/ed
       │                    │
       │ js/layout.js        │ js/describe.js
       ▼                    ▼
-  figure SVG            lecture en français
+  sceau SVG             lecture en français
   (js/render.js)        js/match.js → identification
 ```
 
-| Fichier | Rôle |
-|---|---|
-| `js/lexicon.js` | le vocabulaire : chaque concept, son nom, son glyphe |
-| `js/glyphs.js` | tracé des glyphes, chiffres cisterciens, dés, thèmes |
-| `js/model.js` | vocabulaire des champs (listes de valeurs), modèle intermédiaire de l'encodeur |
-| `js/program.js` | le programme d'un sort (blocs), compilation, signature, comparaison |
-| `js/encoder.js` | texte du sort → arbre (fonctionne aussi pour un sort inventé) |
-| `js/versions.js` | une version par choix (options, types au choix, formes, éléments) |
-| `js/entities.js` | créatures invoquées : fiche, FP, plan d'origine |
-| `data/statblocks.js` | fiches des créatures invoquées (ici celle du sort de test « Call Lantern Wisp ») |
-| `data/skins.js` | les formes dessinées de `Skin/type`, vectorisées |
-| `js/layout.js` | programme → positions ; blocs dans des disques disjoints, réduction automatique |
-| `js/describe.js` | arbre → lecture en français |
-| `js/match.js` | ressemblance entre deux figures |
-| `js/editor.js`, `js/guide.js`, `js/app.js` | interface |
-| `data/spells.js` | sorts du SRD 5.1 + sorts de test, générés par `tools/build_data.py` |
-
-Les sorts perso sont enregistrés dans le navigateur (localStorage). Utilisez « Exporter → Tous mes sorts (JSON) » pour les sauvegarder ou les transférer.
+| Chemin | Rôle |
+| --- | --- |
+| `js/lexicon.js` | Le vocabulaire : chaque concept, son nom, son glyphe |
+| `js/glyphs.js` | Tracé des glyphes, chiffres cisterciens, dés, thèmes |
+| `js/model.js` | Vocabulaire des champs et modèle intermédiaire de l'encodeur |
+| `js/encoder.js`, `js/versions.js` | Texte du sort → arbre, une version par choix (options, types de dégâts, formes) |
+| `js/program.js` | Le programme d'un sort (blocs), compilation, signature, comparaison |
+| `js/layout.js`, `js/render.js` | Programme → positions dans des disques disjoints, réduction automatique → SVG |
+| `js/describe.js`, `js/match.js` | Arbre → lecture en français ; ressemblance entre deux sceaux |
+| `js/entities.js`, `data/statblocks.js` | Créatures invoquées : fiche, FP, plan d'origine |
+| `js/editor.js`, `js/guide.js`, `js/app.js` | Interface |
+| `tools/` | Construction des données, audits et tests (Node.js et Python) |
 
 ### Données
 
-`data/spells.js` contient les 316 sorts du **SRD 5.1** (texte libre, CC-BY-4.0) et **16 sorts de test originaux** (`data/test_spells.json`), communs avec Star. Un fichier local `data/spells.full.js` (jamais publié) le remplace s'il est présent.
+`data/spells.js` contient les 316 sorts du **SRD 5.1** et **16 sorts de test originaux**, un par mécanique (`data/test_spells.json`). Sur la machine de l'auteur, une liste plus complète tirée des livres reste dans `private/` et `data/*.full.js`, jamais publiés ; la page les charge s'ils existent.
 
-### Outils (Node.js et Python, facultatifs)
+### Outils (facultatifs)
 
 ```
-python tools/build_data.py         # régénère data/spells.js (SRD + sorts de test) et, avec le CSV, data/spells.full.js
-python tools/vectorize_skins.py    # régénère data/skins.js depuis Skin/type/*.png
-node tools/test_spells.js [--read] # sorts de test : compris, sans chevauchement, figure unique, fiche trouvée
-node tools/audit.js [--verbose]    # chevauchements, figures en double, lisibilité
+python tools/build_data.py         # régénère data/spells.js (SRD + sorts de test) ; avec private/, aussi data/spells.full.js
+python tools/vectorize_skins.py    # assets/skin-type/*.png → data/skins.js
+node tools/test_spells.js [--read] # sorts de test : compris, sans chevauchement, sceau unique, fiche trouvée
+node tools/audit.js [--verbose]    # chevauchements, sceaux en double, lisibilité, sur tous les sorts
 node tools/peek.js "Fireball"      # affiche l'arbre encodé (toutes les versions)
-node tools/sheet.js out.html "Fireball"   # planche
+node tools/sheet.js out.html "Fireball"   # planche de sceaux
 node tools/gallery.js out.html     # planche de tous les glyphes
 ```
 
-`tools/selftest.html` pilote l'application comme un utilisateur (édition, import d'un sort…) : servir le dossier (`python -m http.server`) et ouvrir `/sceau/tools/selftest.html`.
+`SCEAU_PUBLIC=1` fait tourner les outils Node uniquement sur les données publiées. `tools/selftest.html` pilote l'application comme un utilisateur : servir le dossier (`python -m http.server`) et ouvrir `/tools/selftest.html`.
 
-**État (données publiées)** : 332 sorts, 370 figures, 0 chevauchement (chiffres cisterciens et arabes), 0 figure partagée par deux sorts différents, 16/16 sorts de test, 21/21 tests d'interaction.
+**État (données publiées)** : 332 sorts, 370 sceaux, 0 glyphe qui se chevauche (chiffres cisterciens et arabes), 0 sceau partagé par deux sorts différents, 16/16 sorts de test, 21/21 tests d'interaction.
 
-## Related · Projets liés
+---
 
-- [**Spell Signatures**](https://github.com/AlexisRodenas/spell-signatures): the original Python workshop, the shared test spells and the drawn shapes (`Skin/`) · l'atelier Python d'origine, les sorts de test communs et les formes dessinées (`Skin/`).
-- [**Star**](https://github.com/AlexisRodenas/spell-star) · [demo](https://alexisrodenas.github.io/spell-star/).
+## Background · Origine
 
-The tools that regenerate the drawn shapes (`tools/vectorize_skins.py`) read `../Skin/`: run them with this folder placed inside the Spell Signatures folder. · Les outils qui régénèrent les formes dessinées lisent `../Skin/` : les lancer avec ce dossier placé dans celui de Spell Signatures.
+The Sceau is a rewrite, as a compiler, of the ideas first explored in [Spell Signatures](https://github.com/AlexisRodenas/spell-signatures) (Python); [Star](https://github.com/AlexisRodenas/spell-star) reuses its compiler with another drawing style. · Le Sceau réécrit, sous forme de compilateur, les idées explorées d'abord dans [Spell Signatures](https://github.com/AlexisRodenas/spell-signatures) (Python) ; [Star](https://github.com/AlexisRodenas/spell-star) reprend son compilateur avec un autre style de dessin.
 
 ## License · Licence
 
-Code: [MIT](LICENSE). Spells of the SRD 5.1 in `data/spells.js`: material from the System Reference Document 5.1 by Wizards of the Coast LLC, under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode) · Sorts du SRD 5.1 : contenu de Wizards of the Coast LLC sous licence CC-BY-4.0.
+Code and drawings: [MIT](LICENSE). Spells of the SRD 5.1 in `data/spells.js`: material from the System Reference Document 5.1 by Wizards of the Coast LLC, available at <https://dnd.wizards.com/resources/systems-reference-document>, under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode) · Sorts du SRD 5.1 : contenu de Wizards of the Coast LLC, sous licence CC-BY-4.0.
