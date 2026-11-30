@@ -16,9 +16,9 @@
 
 The Sceau ("seal") turns the text of a spell into a figure: a generic encoder reads the rules, compiles them into a program of nested blocks, and a layout engine draws that program as an SVG seal. The seal can then be read back without the original text, and matched against every known spell. Everything runs in the browser, in vanilla JavaScript: open **`index.html`** (double-click), nothing to install. The interface is in French.
 
-- **Left**: the spell list (search, filters by level and school) and "My spells".
-- **Middle**: the seal of the chosen spell, a blank seal, or a seal being edited ("✎ Éditer", or click a part of the figure). A spell that leaves a choice has one seal per choice ("Versions" buttons).
-- **Right**: what the seal says (read from the figure only), identification (which known spells have this seal, or the closest one), and the spell card to compare.
+- Left: the spell list (search, filters by level and school) and "My spells".
+- Middle: the seal of the chosen spell, a blank seal, or a seal being edited ("✎ Éditer", or click a part of the figure). A spell that leaves a choice has one seal per choice ("Versions" buttons).
+- Right: what the seal says (read from the figure only), identification (which known spells have this seal, or the closest one), and the spell card to compare.
 
 Custom spells can be pasted as text, edited block by block, saved in the browser and exported or imported as JSON. Seals export as SVG or PNG.
 
@@ -79,9 +79,9 @@ node tools/gallery.js out.html     # sheet of every glyph
 
 Le Sceau transforme le texte d'un sort en figure : un encodeur générique lit les règles, les compile en un programme de blocs emboîtés, et un moteur de mise en page dessine ce programme en sceau SVG. Le sceau peut ensuite être relu sans le texte d'origine, et comparé à tous les sorts connus. Tout tourne dans le navigateur, en JavaScript natif : ouvrir **`index.html`** (double-clic), rien à installer.
 
-- **Gauche** : la liste des sorts (recherche, filtres par niveau et par école) et « Mes sorts ».
-- **Milieu** : le sceau du sort choisi, un sceau vierge, ou un sceau en cours d'édition (« ✎ Éditer », ou clic sur une partie de la figure). Un sort qui laisse un choix a un sceau par choix (boutons « Versions »).
-- **Droite** : ce que dit le sceau (lu uniquement à partir de la figure), l'identification (quels sorts connus ont ce sceau, ou le plus proche), et la fiche du sort pour comparer.
+- Gauche : la liste des sorts (recherche, filtres par niveau et par école) et « Mes sorts ».
+- Milieu : le sceau du sort choisi, un sceau vierge, ou un sceau en cours d'édition (« ✎ Éditer », ou clic sur une partie de la figure). Un sort qui laisse un choix a un sceau par choix (boutons « Versions »).
+- Droite : ce que dit le sceau (lu uniquement à partir de la figure), l'identification (quels sorts connus ont ce sceau, ou le plus proche), et la fiche du sort pour comparer.
 
 Les sorts perso peuvent être collés en texte, modifiés bloc par bloc, enregistrés dans le navigateur, exportés ou importés en JSON. Les sceaux s'exportent en SVG ou PNG.
 
